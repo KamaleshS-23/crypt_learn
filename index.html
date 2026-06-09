@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cipher Lab - Product Cipher</title>
+    
+    <!-- IMPORTANT: Link to your CSS file here -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- D3.js Library for Visualizations -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    
+    <!-- If you have other scripts, add them below -->
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>🔐 Cipher Lab</h2>
+                <p>Learn Cryptography</p>
+            </div>
+            
+            <div class="nav-section">
+                <h3>🚀 Advanced</h3>
+                
+                <div style="margin-left: 10px; border-left: 3px solid rgba(0, 200, 255, 0.4); padding-left: 15px;">
+                    <p style="font-size: 13px; color: #00d4ff; font-weight: 600; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">⚙️ Product Cipher</p>
+                    <a href="#" class="nav-link active" data-page="sdes">SDES Cipher</a>
+                    <a href="#" class="nav-link" data-page="des">DES Cipher</a>
+                    <a href="#" class="nav-link" data-page="aes">AES Cipher</a>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <h3>🔤 Substitution Ciphers</h3>
+                <a href="#" class="nav-link" data-page="caesar">Caesar Cipher</a>
+                <a href="#" class="nav-link" data-page="vigenere">Vigenère Cipher</a>
+                <a href="#" class="nav-link" data-page="monoalphabetic">Monoalphabetic Cipher</a>
+                <a href="#" class="nav-link" data-page="playfair">Playfair Cipher</a>
+                <a href="#" class="nav-link" data-page="hill">Hill Cipher</a>
+                <a href="#" class="nav-link" data-page="otp">One-Time Pad</a>
+            </div>
+            
+            <div class="nav-section">
+                <h3>🔄 Transposition Ciphers</h3>
+                <a href="#" class="nav-link" data-page="railfence">Rail Fence Cipher</a>
+                <a href="#" class="nav-link" data-page="columnar">Columnar Transposition</a>
+            </div>
+        </nav>
+        
+        <div class="main-content">
+            
+            <!-- PRODUCT CIPHER PAGE -->
+            <div id="product-page" class="page active">
+                <h1>Product Cipher</h1>
+                <p class="description">Advanced encryption by combining Substitution and Transposition ciphers</p>
+
+                <!-- Algorithm Explanation -->
+                <div class="algorithm-explanation">
+                    <h3>📘 How Product Cipher Works</h3>
+                    <p>A <strong>Product Cipher</strong> is a powerful hybrid encryption technique that applies a <strong>Substitution Cipher</strong> followed by a <strong>Transposition Cipher</strong> in multiple rounds for significantly stronger security.</p>
+                    
+                    <div class="steps-grid">
+                        <div class="step-box">
+                            <strong>Step 1: Substitution</strong><br>
+                            Replaces each letter using chosen method (Caesar, Vigenère, Playfair, Hill, etc.)
+                        </div>
+                        <div class="step-box">
+                            <strong>Step 2: Transposition</strong><br>
+                            Rearranges the order of letters using Rail Fence or Columnar technique
+                        </div>
+                        <div class="step-box">
+                            <strong>Step 3: Multiple Rounds</strong><br>
+                            The output of one round becomes the input for the next round
+                        </div>
+                    </div>
+
+                    <div class="math-formula">
+                        <strong>Mathematical Flow:</strong><br>
+                        C = T<sub>n</sub>( S<sub>n</sub>( T<sub>n-1</sub>( S<sub>n-1</sub>( ... S<sub>1</sub>(P) ... ))))
+                        <br><small>Where P = Plaintext, S = Substitution, T = Transposition, C = Ciphertext</small>
+                    </div>
+                </div>
+
+                <!-- Input Form -->
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="plaintext">Plaintext</label>
+                        <textarea id="plaintext" rows="3" placeholder="Enter plaintext here... (e.g., HELLO)"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="substitution">Substitution Method</label>
+                        <select id="substitution">
+                            <option value="caesar">Caesar Cipher</option>
+                            <option value="vigenere">Vigenère Cipher</option>
+                            <option value="monoalphabetic">Monoalphabetic Cipher</option>
+                            <option value="playfair">Playfair Cipher</option>
+                            <option value="hill">Hill Cipher</option>
+                            <option value="otp">One-Time Pad</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="transposition">Transposition Method</label>
+                        <select id="transposition">
+                            <option value="railfence">Rail Fence Cipher</option>
+                            <option value="columnar">Columnar Transposition</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="rounds">Number of Rounds</label>
+                        <input type="number" id="rounds" value="2" min="1" max="10">
+                    </div>
+
+                    <!-- Dynamic key fields -->
+                    <div id="caesar-key-group" class="input-group" style="display: none;">
+                        <label for="caesar-shift">Caesar Shift Value</label>
+                        <input type="number" id="caesar-shift" value="3" min="1" max="25">
+                    </div>
+
+                    <div id="vigenere-key-group" class="input-group" style="display: none;">
+                        <label for="vigenere-key">Vigenère Key</label>
+                        <input type="text" id="vigenere-key" value="KEY" placeholder="Enter key">
+                    </div>
+
+                    <div id="mono-key-group" class="input-group" style="display: none;">
+                        <label for="mono-key">Monoalphabetic Key</label>
+                        <input type="text" id="mono-key" value="ZYXWVUTSRQPONMLKJIHGFEDCBA" placeholder="Enter 26-letter key">
+                    </div>
+
+                    <div id="playfair-key-group" class="input-group" style="display: none;">
+                        <label for="playfair-key">Playfair Key</label>
+                        <input type="text" id="playfair-key" value="MONARCHY" placeholder="Enter key">
+                    </div>
+
+                    <div id="hill-key-group" class="input-group" style="display: none;">
+                        <label for="hill-matrix-size">Hill Matrix Size</label>
+                        <input type="number" id="hill-matrix-size" value="2" min="2" max="3">
+                        <label for="hill-key">Hill Key (comma-separated)</label>
+                        <input type="text" id="hill-key" value="2,1,1,1" placeholder="Enter matrix values">
+                    </div>
+
+                    <div id="otp-key-group" class="input-group" style="display: none;">
+                        <label for="otp-key">One-Time Pad Key</label>
+                        <input type="text" id="otp-key" placeholder="Enter random key (same length as plaintext)">
+                    </div>
+
+                    <div id="railfence-rails-group" class="input-group" style="display: none;">
+                        <label for="railfence-rails">Rail Fence Rails</label>
+                        <input type="number" id="railfence-rails" value="3" min="2" max="10">
+                    </div>
+
+                    <div id="columnar-key-group" class="input-group" style="display: none;">
+                        <label for="columnar-key">Columnar Key</label>
+                        <input type="text" id="columnar-key" value="KEY" placeholder="Enter key">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="encrypt-btn" class="btn primary">Encrypt</button>
+                    <button id="decrypt-btn" class="btn secondary">Decrypt</button>
+                    <button id="avalanche-btn" class="btn secondary">Test Avalanche Effect</button>
+                </div>
+
+                <!-- Results -->
+                <div id="result-display"></div>
+                <div id="visualization"></div>
+            </div>
+
+            <!-- SDES CIPHER PAGE -->
+            <div id="sdes-page" class="page">
+                <h1>SDES Cipher (Simplified Data Encryption Standard)</h1>
+                <p class="description">A simplified version of DES that operates on 8-bit blocks with a 10-bit key, ideal for learning encryption principles</p>
+
+                <div class="algorithm-explanation">
+                    <h3>📘 How SDES Cipher Works</h3>
+                    <p>The <strong>Simplified Data Encryption Standard (SDES)</strong> is a smaller version of DES designed for educational purposes. It encrypts 8-bit blocks using a 10-bit key with 2 rounds of Feistel structure.</p>
+                    
+                    <div class="algorithm-steps">
+                        <h4>📋 SDES Algorithm Steps</h4>
+                        
+                        <div class="step-section">
+                            <h5>Key Features:</h5>
+                            <ul class="feature-list">
+                                <li><strong>Block Size:</strong> 8 bits</li>
+                                <li><strong>Key Size:</strong> 10 bits</li>
+                                <li><strong>Rounds:</strong> 2 rounds of encryption</li>
+                                <li><strong>Type:</strong> Symmetric-key block cipher</li>
+                                <li><strong>Operations:</strong> Substitution and Permutation</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="step-section">
+                            <h5>Encryption Process:</h5>
+                            <ol class="numbered-steps">
+                                <li><strong>Initial Permutation (IP):</strong> Rearrange bits of 8-bit block</li>
+                                <li><strong>Key Schedule:</strong> Generate 2 round keys from the 10-bit key using PC1 and PC2</li>
+                                <li><strong>Round 1:</strong> Apply Feistel function with first round key</li>
+                                <li><strong>Round 2:</strong> Apply Feistel function with second round key</li>
+                                <li><strong>Final Permutation (IP-1):</strong> Inverse of initial permutation</li>
+                                <li><strong>Output:</strong> 8-bit ciphertext</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="step-section">
+                            <h5>Decryption Process:</h5>
+                            <p>Decryption uses the <strong>same process</strong> as encryption but with round keys applied in <strong>reverse order</strong>.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="example-section">
+                        <h4>💡 Important Notes</h4>
+                        <div class="example-box">
+                            <ul>
+                                <li>SDES is designed purely for educational purposes</li>
+                                <li>Not suitable for real-world encryption due to small key and block size</li>
+                                <li>Helps understand DES and block cipher concepts</li>
+                                <li>Perfect for learning cryptographic principles</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="sdes-input">Plaintext/Ciphertext (8-bit binary or hex)</label>
+                        <textarea id="sdes-input" rows="3" placeholder="Enter 8-bit binary (e.g., 10101010) or hex (e.g., AA)..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="sdes-key">SDES Key (10-bit binary)</label>
+                        <input type="text" id="sdes-key" value="1010000010" maxlength="10" placeholder="Enter 10-bit key (e.g., 1010000010)">
+                    </div>
+
+                    <div class="input-group">
+                        <label>
+                            <input type="checkbox" id="sdes-hex-flag" checked> Output as Hex
+                        </label>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="sdes-encrypt-btn" class="btn primary">🔐 Encrypt</button>
+                    <button id="sdes-decrypt-btn" class="btn secondary">🔓 Decrypt</button>
+                </div>
+
+                <div id="sdes-result"></div>
+
+                <!-- SDES Visualization Section -->
+                <div class="section-separator">
+                    <h3>📊 Visualizations</h3>
+                </div>
+
+                <!-- Key Generation & Encryption Flow Tabs -->
+                <div class="button-group" style="margin-top: 20px;">
+                    <button id="sdes-key-flow-btn" class="btn secondary active-tab" style="flex: 1;">🔑 Key Generation</button>
+                    <button id="sdes-encrypt-flow-btn" class="btn secondary" style="flex: 1;">🔐 Encryption Flow</button>
+                </div>
+
+                <!-- Key Generation Container -->
+                <div id="sdes-key-flow" style="display: block; margin-top: 15px; padding: 20px; background: rgba(100, 200, 255, 0.08); border-radius: 8px; border: 2px solid rgba(100, 200, 255, 0.3); overflow: visible; min-height: 400px; width: 100%; box-sizing: border-box;">
+                </div>
+
+                <!-- Encryption Container -->
+                <div id="sdes-encryption-flow" style="display: none; margin-top: 15px; padding: 20px; background: rgba(100, 200, 255, 0.08); border-radius: 8px; border: 2px solid rgba(100, 200, 255, 0.3); overflow: visible; min-height: 400px; width: 100%; box-sizing: border-box;">
+                </div>
+            </div>
+
+            <!-- DES CIPHER PAGE -->
+            <div id="des-page" class="page">
+                <h1>DES Cipher (Data Encryption Standard)</h1>
+                <p class="description">A symmetric-key block cipher that encrypts data in 64-bit blocks using a 56-bit key</p>
+
+                <div class="algorithm-explanation">
+                    <h3>📘 How DES Cipher Works</h3>
+                    <p>The <strong>Data Encryption Standard (DES)</strong> is a symmetric-key block cipher that was widely used for encryption before being superseded by AES. It operates on 64-bit blocks of plaintext and uses a 56-bit key.</p>
+                    
+                    <div class="algorithm-steps">
+                        <h4>📋 DES Algorithm Steps</h4>
+                        
+                        <div class="step-section">
+                            <h5>Key Features:</h5>
+                            <ul class="feature-list">
+                                <li><strong>Block Size:</strong> 64 bits</li>
+                                <li><strong>Key Size:</strong> 64 bits (56 bits effective)</li>
+                                <li><strong>Rounds:</strong> 16 rounds of encryption</li>
+                                <li><strong>Type:</strong> Symmetric-key block cipher</li>
+                                <li><strong>Operations:</strong> Substitution and Permutation</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="step-section">
+                            <h5>Encryption Process:</h5>
+                            <ol class="numbered-steps">
+                                <li><strong>Initial Permutation:</strong> Rearrange bits of 64-bit block</li>
+                                <li><strong>Key Schedule:</strong> Generate 16 round keys from the 56-bit key</li>
+                                <li><strong>16 Rounds:</strong> Each round applies substitution and permutation using the round key</li>
+                                <li><strong>Final Permutation:</strong> Inverse of initial permutation</li>
+                                <li><strong>Output:</strong> 64-bit ciphertext</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="step-section">
+                            <h5>Decryption Process:</h5>
+                            <p>Decryption is the <strong>reverse process</strong> of encryption, using the same round keys in <strong>reverse order</strong>.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="example-section">
+                        <h4>💡 Important Notes</h4>
+                        <div class="example-box">
+                            <ul>
+                                <li>DES is not considered secure for modern applications due to its small key size</li>
+                                <li>Triple DES (3DES) was used as an enhancement, applying DES three times</li>
+                                <li>AES (Advanced Encryption Standard) is the modern replacement</li>
+                                <li>Used in this demo for educational purposes</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="des-input">Plaintext/Ciphertext (Hex or Text)</label>
+                        <textarea id="des-input" rows="3" placeholder="Enter text or hex string..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="des-key">DES Key (8 characters / 64-bit hex)</label>
+                        <input type="text" id="des-key" value="PASSWORD" maxlength="16" placeholder="Enter 8 character key (PASSWORD, SECRETKEY, etc)">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="des-mode">Encryption Mode</label>
+                        <select id="des-mode">
+                            <option value="ecb">ECB (Electronic Codebook)</option>
+                            <option value="cbc">CBC (Cipher Block Chaining)</option>
+                        </select>
+                    </div>
+
+                    <div id="des-iv-group" class="input-group" style="display: none;">
+                        <label for="des-iv">Initialization Vector (IV)</label>
+                        <input type="text" id="des-iv" value="12345678" maxlength="16" placeholder="8 character IV">
+                    </div>
+
+                    <div class="input-group">
+                        <label>
+                            <input type="checkbox" id="des-hex-flag" checked> Output as Hex
+                        </label>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="des-encrypt-btn" class="btn primary">🔐 Encrypt</button>
+                    <button id="des-decrypt-btn" class="btn secondary">🔓 Decrypt</button>
+                </div>
+
+                <div id="des-result"></div>
+
+                <!-- Encryption/Decryption Visualization Section -->
+                <div class="section-separator">
+                    <h3>📊 Visualizations</h3>
+                </div>
+
+                <!-- Key Generation & Encryption Flow Tabs -->
+                <div class="button-group" style="margin-top: 20px;">
+                    <button id="des-key-flow-unified-btn" class="btn secondary active-tab" style="flex: 1;">🔑 Key Generation Flow</button>
+                    <button id="des-encrypt-flow-unified-btn" class="btn secondary" style="flex: 1;">🔐 Encryption Flow</button>
+                </div>
+
+                <!-- Key Generation Container -->
+                <div id="des-key-flow-unified" style="display: block; margin-top: 15px; padding: 20px; background: rgba(100, 200, 255, 0.08); border-radius: 8px; border: 2px solid rgba(100, 200, 255, 0.3); overflow: visible; min-height: 400px; width: 100%; box-sizing: border-box;">
+                </div>
+
+                <!-- Encryption Container -->
+                <div id="des-encryption-flow-unified" style="display: none; margin-top: 15px; padding: 20px; background: rgba(100, 200, 255, 0.08); border-radius: 8px; border: 2px solid rgba(100, 200, 255, 0.3); overflow: visible; min-height: 400px; width: 100%; box-sizing: border-box;">
+                </div>
+            </div>
+
+            <!-- AES CIPHER PAGE -->
+            <div id="aes-page" class="page">
+                <h1>AES Cipher (Advanced Encryption Standard)</h1>
+                <p class="description">A symmetric-key block cipher that encrypts data in 128-bit blocks using 128, 192, or 256-bit keys</p>
+
+                <div class="algorithm-explanation">
+                    <h3>How AES Cipher Works</h3>
+                    <p>The <strong>Advanced Encryption Standard (AES)</strong> is a symmetric encryption algorithm that has become the global standard for secure data encryption. It was established by the U.S. National Institute of Standards and Technology (NIST) in 2001.</p>
+                    
+                    <div class="algorithm-steps">
+                        <h4>Key Features of AES:</h4>
+                        <ul>
+                            <li><strong>Block Size:</strong> 128 bits (16 bytes)</li>
+                            <li><strong>Key Sizes:</strong> 128, 192, or 256 bits</li>
+                            <li><strong>Rounds:</strong> 10 (128-bit), 12 (192-bit), or 14 (256-bit)</li>
+                            <li><strong>Operations:</strong> SubBytes, ShiftRows, MixColumns, AddRoundKey</li>
+                        </ul>
+                    </div>
+
+                    <div class="algorithm-steps">
+                        <h4>AES Encryption Process:</h4>
+                        <ol>
+                            <li><strong>Key Expansion:</strong> Generate round keys from the main key</li>
+                            <li><strong>Initial Round:</strong> AddRoundKey with the first round key</li>
+                            <li><strong>Main Rounds:</strong> SubBytes, ShiftRows, MixColumns, AddRoundKey</li>
+                            <li><strong>Final Round:</strong> SubBytes, ShiftRows, AddRoundKey (no MixColumns)</li>
+                        </ol>
+                    </div>
+
+                    <div class="algorithm-steps">
+                        <h4>AES Decryption Process:</h4>
+                        <ol>
+                            <li><strong>Key Expansion:</strong> Same as encryption (round keys are used in reverse)</li>
+                            <li><strong>Initial Round:</strong> AddRoundKey with the last round key</li>
+                            <li><strong>Main Rounds:</strong> InvShiftRows, InvSubBytes, AddRoundKey, InvMixColumns</li>
+                            <li><strong>Final Round:</strong> InvShiftRows, InvSubBytes, AddRoundKey</li>
+                        </ol>
+                    </div>
+
+                    <div class="algorithm-steps">
+                        <h4>Security and Applications:</h4>
+                        <ul>
+                            <li>AES is considered highly secure and resistant to all known attacks</li>
+                            <li>Used worldwide for government, military, and commercial applications</li>
+                            <li>Standard for HTTPS, VPNs, encrypted storage, and more</li>
+                            <li>Approved for classified information up to TOP SECRET level</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="aes-input">Plaintext/Ciphertext</label>
+                        <textarea id="aes-input" rows="4" placeholder="Enter text to encrypt/decrypt...">Hello, AES Encryption!</textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="aes-key-input">256-bit Key (64 hex characters)</label>
+                        <input type="text" id="aes-key-input" value="603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4" placeholder="Enter 64-character hex key">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="aes-encrypt-btn" class="btn primary">Encrypt</button>
+                    <button id="aes-decrypt-btn" class="btn secondary">Decrypt</button>
+                    <button id="aes-generate-key-btn" class="btn secondary">Generate Key</button>
+                </div>
+
+                <div class="button-group">
+                    <button id="aes-key-flow-btn" class="btn secondary active-tab" style="flex: 1;">🔑 Key Expansion Flow</button>
+                    <button id="aes-encrypt-visualization-btn" class="btn secondary" style="flex: 1;">🔐 Encryption Flow</button>
+                    <button id="aes-decrypt-visualization-btn" class="btn secondary" style="flex: 1;">🔓 Decryption Flow</button>
+                </div>
+
+                <div id="aes-result"></div>
+
+                <div id="aes-key-flow" style="display: block; margin-top: 15px; padding: 20px; background: rgba(255, 100, 0, 0.08); border-radius: 8px; border: 2px solid rgba(255, 100, 0, 0.3); overflow: visible; min-height: 400px; width: 100%; box-sizing: border-box;">
+                </div>
+                
+                <div id="aes-encryption-flow" style="display: none; margin-top: 15px; padding: 20px; background: rgba(0, 255, 136, 0.08); border-radius: 8px; border: 2px solid rgba(0, 255, 136, 0.3); overflow: visible; min-height: 400px; width: 100%; box-sizing: border-box;">
+                </div>
+                
+                <div id="aes-decryption-flow" style="display: none; margin-top: 15px; padding: 20px; background: rgba(100, 200, 255, 0.08); border-radius: 8px; border: 2px solid rgba(100, 200, 255, 0.3); overflow: visible; min-height: 400px; width: 100%; box-sizing: border-box;">
+                </div>
+            </div>
+
+            <!-- CAESAR CIPHER PAGE -->
+            <div id="caesar-page" class="page">
+                <h1>Caesar Cipher</h1>
+                <p class="description">One of the simplest and most widely known encryption techniques</p>
+
+                <div class="algorithm-explanation">
+                    <h3>📘 How Caesar Cipher Works</h3>
+                    <p>The <strong>Caesar Cipher</strong> is one of the simplest and most widely known encryption techniques. It's a substitution cipher where each letter in plaintext is shifted a fixed number of positions down the alphabet.</p>
+                    
+                    <div class="math-formula">
+                        <h4>🔐 Encryption Formula</h4>
+                        <div class="formula-display">
+                            C<sub>i</sub> = (P<sub>i</sub> + k) mod 26
+                        </div>
+                        <p>Where C = Ciphertext, P = Plaintext, k = Shift value, i = Position in text</p>
+                        
+                        <h4>🔓 Decryption Formula</h4>
+                        <div class="formula-display">
+                            P<sub>i</sub> = (C<sub>i</sub> - k + 26) mod 26
+                        </div>
+                    </div>
+                    
+                    <div class="algorithm-steps">
+                        <h4>📋 Algorithm Steps</h4>
+                        
+                        <div class="step-section">
+                            <h5>Encryption Process:</h5>
+                            <ol class="numbered-steps">
+                                <li><strong>Input plaintext P and shift k</strong></li>
+                                <li><strong>Convert letters → numbers</strong> (A=0, B=1, ..., Z=25)</li>
+                                <li><strong>For each letter:</strong><br>
+                                    C<sub>i</sub> = (P<sub>i</sub> + k) % 26</li>
+                                <li><strong>Convert numbers → letters</strong></li>
+                                <li><strong>Output ciphertext</strong></li>
+                            </ol>
+                        </div>
+                        
+                        <div class="step-section">
+                            <h5>Decryption Process:</h5>
+                            <ol class="numbered-steps">
+                                <li><strong>Input ciphertext C and shift k</strong></li>
+                                <li><strong>Convert letters → numbers</strong> (A=0, B=1, ..., Z=25)</li>
+                                <li><strong>For each letter:</strong><br>
+                                    P<sub>i</sub> = (C<sub>i</sub> - k + 26) % 26</li>
+                                <li><strong>Convert numbers → letters</strong></li>
+                                <li><strong>Output plaintext</strong></li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="example-section">
+                        <h4>💡 Example</h4>
+                        <div class="example-box">
+                            <p><strong>Plaintext:</strong> "HELLO"</p>
+                            <p><strong>Shift:</strong> 3</p>
+                            <div class="example-calculation">
+                                H (7) + 3 = 10 → K<br>
+                                E (4) + 3 = 7 → H<br>
+                                L (11) + 3 = 14 → O<br>
+                                L (11) + 3 = 14 → O<br>
+                                O (14) + 3 = 17 → R
+                            </div>
+                            <p><strong>Ciphertext:</strong> "KHOOR"</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="caesar-input">Plaintext/Ciphertext</label>
+                        <textarea id="caesar-input" rows="3" placeholder="Enter text to encrypt/decrypt..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="caesar-shift-input">Shift Value</label>
+                        <input type="number" id="caesar-shift-input" value="3" min="1" max="25">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="caesar-encrypt-btn" class="btn primary">🔐 Encrypt</button>
+                    <button id="caesar-decrypt-btn" class="btn secondary">🔓 Decrypt</button>
+                </div>
+
+                <div id="caesar-result"></div>
+                <div id="caesar-alphabet-map"></div>
+            </div>
+
+            <!-- VIGENERE CIPHER PAGE -->
+            <div id="vigenere-page" class="page">
+                <h1>Vigenère Cipher</h1>
+                <p class="description">A method of encrypting alphabetic text by using a series of interwoven Caesar ciphers</p>
+
+                <div class="algorithm-explanation">
+                    <h3>📘 How Vigenère Cipher Works</h3>
+                    <p>The <strong>Vigenère Cipher</strong> uses a keyword to determine the shift value for each letter, making it much more secure than a simple Caesar cipher.</p>
+                    
+                    <div class="math-formula">
+                        <strong>Encryption:</strong> C = (P + K) mod 26<br>
+                        <strong>Decryption:</strong> P = (C - K + 26) mod 26<br>
+                        <small>Where P = Plaintext, C = Ciphertext, K = Key letter value</small>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="vigenere-input">Plaintext/Ciphertext</label>
+                        <textarea id="vigenere-input" rows="3" placeholder="Enter text to encrypt/decrypt..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="vigenere-key-input">Key</label>
+                        <input type="text" id="vigenere-key-input" value="KEY" placeholder="Enter keyword">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="vigenere-encrypt-btn" class="btn primary">🔐 Encrypt</button>
+                    <button id="vigenere-decrypt-btn" class="btn secondary">🔓 Decrypt</button>
+                </div>
+
+                <div id="vigenere-result"></div>
+                <div id="vigenere-visualization"></div>
+            </div>
+
+            <!-- MONOALPHABETIC CIPHER PAGE -->
+            <div id="monoalphabetic-page" class="page">
+                <h1>Monoalphabetic Cipher</h1>
+                <p class="description">A substitution cipher where each letter maps to exactly one other letter</p>
+
+                <div class="algorithm-explanation">
+                    <h3>📘 How Monoalphabetic Cipher Works</h3>
+                    <p>The <strong>Monoalphabetic Cipher</strong> uses a fixed substitution alphabet where each letter of the plaintext is mapped to a unique letter in the ciphertext alphabet.</p>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="mono-input">Plaintext/Ciphertext</label>
+                        <textarea id="mono-input" rows="3" placeholder="Enter text to encrypt/decrypt..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="mono-key-input">Substitution Key (26 letters)</label>
+                        <input type="text" id="mono-key-input" value="ZYXWVUTSRQPONMLKJIHGFEDCBA" placeholder="Enter 26-letter key">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="mono-encrypt-btn" class="btn primary">🔐 Encrypt</button>
+                    <button id="mono-decrypt-btn" class="btn secondary">🔓 Decrypt</button>
+                    <button id="mono-generate-key-btn" class="btn secondary">🎲 Generate Key</button>
+                </div>
+
+                <div id="mono-result"></div>
+                <div id="mono-mapping"></div>
+            </div>
+
+            <!-- PLAYFAIR CIPHER PAGE -->
+            <div id="playfair-page" class="page">
+                <h1>Playfair Cipher</h1>
+                <p class="description">A digraph substitution cipher that encrypts pairs of letters</p>
+
+                <div class="algorithm-explanation">
+                    <h3>� Playfair Cipher Algorithm</h3>
+                    
+                    <div class="algorithm-section">
+                        <h4>🔐 Encryption</h4>
+                        <div class="step">
+                            <strong>Step 1:</strong> Generate 5x5 key matrix
+                            <ul>
+                                <li>Remove duplicates</li>
+                                <li>Replace J with I</li>
+                            </ul>
+                        </div>
+                        <div class="step">
+                            <strong>Step 2:</strong> Prepare plaintext
+                            <ul>
+                                <li>Split into pairs</li>
+                                <li>Add X if same letters</li>
+                                <li>Add Z if odd length</li>
+                            </ul>
+                        </div>
+                        <div class="step">
+                            <strong>Step 3:</strong> For each pair:
+                            <ul>
+                                <li>If same row: take right letter</li>
+                                <li>Else if same column: take below letter</li>
+                                <li>Else: rectangle swap</li>
+                            </ul>
+                        </div>
+                        <div class="step">
+                            <strong>Step 4:</strong> Join all pairs → ciphertext
+                        </div>
+                    </div>
+                    
+                    <div class="algorithm-section">
+                        <h4>🔓 Decryption</h4>
+                        <p>Same rules but:</p>
+                        <ul>
+                            <li>Row → move LEFT</li>
+                            <li>Column → move UP</li>
+                            <li>Rectangle → same</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="playfair-input">Plaintext/Ciphertext</label>
+                        <textarea id="playfair-input" rows="3" placeholder="Enter text to encrypt/decrypt..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="playfair-key-input">Key</label>
+                        <input type="text" id="playfair-key-input" placeholder="Enter keyword">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="playfair-encrypt-btn" class="btn primary">🔐 Encrypt</button>
+                    <button id="playfair-decrypt-btn" class="btn secondary">🔓 Decrypt</button>
+                </div>
+
+                <div id="playfair-result"></div>
+                <div id="playfair-visualization"></div>
+            </div>
+
+            <!-- HILL CIPHER PAGE -->
+            <div id="hill-page" class="page">
+                <h1>Hill Cipher</h1>
+                <p class="description">A polygraphic substitution cipher based on linear algebra</p>
+
+                <div class="algorithm-explanation">
+                    <h3>📘 How Hill Cipher Works</h3>
+                    <p>The <strong>Hill Cipher</strong> encrypts text in fixed-size blocks using matrix multiplication. Plaintext is converted into numeric vectors, multiplied by the key matrix modulo 26, and mapped back to letters.</p>
+
+                    <div class="steps-grid">
+                        <div class="step-box">
+                            <strong>Step 1: Block Preparation</strong><br>
+                            Split plaintext into vectors of size <strong>n</strong>. Pad extra letters with <strong>X</strong> if needed.
+                        </div>
+                        <div class="step-box">
+                            <strong>Step 2: Matrix Multiply</strong><br>
+                            Multiply each plaintext vector by the key matrix: <strong>C = K · P (mod 26)</strong>.
+                        </div>
+                        <div class="step-box">
+                            <strong>Step 3: Letter Mapping</strong><br>
+                            Convert resulting numbers back to letters to form ciphertext blocks.
+                        </div>
+                        <div class="step-box">
+                            <strong>Step 4: Decryption</strong><br>
+                            Use the inverse key matrix: <strong>P = K⁻¹ · C (mod 26)</strong> to recover plaintext.
+                        </div>
+                    </div>
+
+                    <div class="math-formula">
+                        <h4>🔐 Encryption Formula</h4>
+                        <div class="formula-display">
+                            C = (K · P) mod 26
+                        </div>
+                        <h4>🔓 Decryption Formula</h4>
+                        <div class="formula-display">
+                            P = (K⁻¹ · C) mod 26
+                        </div>
+                        <p>Where <strong>K</strong> is the key matrix, <strong>P</strong> is plaintext vector, and <strong>C</strong> is ciphertext vector.</p>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="hill-input">Plaintext/Ciphertext</label>
+                        <textarea id="hill-input" rows="3" placeholder="Enter text to encrypt/decrypt..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="hill-matrix-size-input">Matrix Size</label>
+                        <input type="number" id="hill-matrix-size-input" value="2" min="2" max="3">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="hill-key-input">Key Matrix (comma-separated)</label>
+                        <input type="text" id="hill-key-input" value="2,1,1,1" placeholder="Enter matrix values">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="hill-encrypt-btn" class="btn primary">🔐 Encrypt</button>
+                    <button id="hill-decrypt-btn" class="btn secondary">🔓 Decrypt</button>
+                </div>
+
+                <div id="hill-result"></div>
+                <div id="hill-visualization"></div>
+            </div>
+
+            <div id="otp-page" class="page">
+                <h1>One-Time Pad</h1>
+                <p class="description">Theoretically unbreakable encryption when used correctly</p>
+
+                <div class="algorithm-explanation">
+                    <h3>📘 How One-Time Pad Works</h3>
+                    <p>The <strong>One-Time Pad</strong> is a symmetric encryption technique that uses a random key that is at least as long as the message and is used only once, making it mathematically unbreakable when used correctly.</p>
+                    
+                    <div class="math-formula">
+                        <h4>🔐 Encryption Formula</h4>
+                        <div class="formula-display">
+                            C<sub>i</sub> = (P<sub>i</sub> + K<sub>i</sub>) mod 26
+                        </div>
+                        <p>Where C = Ciphertext, P = Plaintext, K = Key letter value, i = Position in text</p>
+                        
+                        <h4>🔓 Decryption Formula</h4>
+                        <div class="formula-display">
+                            P<sub>i</sub> = (C<sub>i</sub> - K<sub>i</sub> + 26) mod 26
+                        </div>
+                    </div>
+                    
+                    <div class="algorithm-steps">
+                        <h4>📋 Algorithm Steps</h4>
+                        
+                        <div class="step-section">
+                            <h5>🔐 Encryption Process:</h5>
+                            <ol class="numbered-steps">
+                                <li><strong>Take plaintext P and key K</strong></li>
+                                <li><strong>Convert both to uppercase</strong></li>
+                                <li><strong>Remove spaces</strong> (optional for your app)</li>
+                                <li><strong>Check length requirement:</strong><br>
+                                    If length(P) ≠ length(K)<br>
+                                    <span style="color: #ff6b6b;">Show error → "Key must be same length as plaintext"</span></li>
+                                <li><strong>Convert letters to numbers:</strong><br>
+                                    A = 0, B = 1, ..., Z = 25</li>
+                                <li><strong>For each letter:</strong><br>
+                                    C<sub>i</sub> = (P<sub>i</sub> + K<sub>i</sub>) % 26</li>
+                                <li><strong>Convert result back to letters</strong></li>
+                                <li><strong>Display ciphertext C</strong></li>
+                            </ol>
+                        </div>
+                        
+                        <div class="step-section">
+                            <h5>🔓 Decryption Process:</h5>
+                            <ol class="numbered-steps">
+                                <li><strong>Take ciphertext C and same key K</strong></li>
+                                <li><strong>Convert both to uppercase</strong></li>
+                                <li><strong>Convert letters to numbers:</strong><br>
+                                    A = 0, B = 1, ..., Z = 25</li>
+                                <li><strong>For each letter:</strong><br>
+                                    P<sub>i</sub> = (C<sub>i</sub> - K<sub>i</sub>) % 26</li>
+                                <li><strong>If result is negative:</strong><br>
+                                    Add 26</li>
+                                <li><strong>Convert back to letters</strong></li>
+                                <li><strong>Display original plaintext P</strong></li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="example-section">
+                        <h4>💡 Example</h4>
+                        <div class="example-box">
+                            <p><strong>Plaintext:</strong> "HELLO"</p>
+                            <p><strong>Key:</strong> "XMCKL"</p>
+                            <div class="example-calculation">
+                                H (7) + X (23) = 30 → 4 → E<br>
+                                E (4) + M (12) = 16 → Q<br>
+                                L (11) + C (2) = 13 → N<br>
+                                L (11) + K (10) = 21 → V<br>
+                                O (14) + L (11) = 25 → Z
+                            </div>
+                            <p><strong>Ciphertext:</strong> "EQNVZ"</p>
+                        </div>
+                        
+                        <div class="security-note">
+                            <h4>🔒 Security Properties</h4>
+                            <ul class="security-points">
+                                <li><strong>Perfect Secrecy:</strong> Key is random and used only once</li>
+                                <li><strong>Information-Theoretic Security:</strong> Unbreakable without key knowledge</li>
+                                <li><strong>Key Management:</strong> Critical - key must be securely shared</li>
+                                <li><strong>Key Reuse:</strong> NEVER reuse keys - destroys security</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="otp-input">Plaintext/Ciphertext</label>
+                        <textarea id="otp-input" rows="3" placeholder="Enter text to encrypt/decrypt..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="otp-key-input">Key (same length as text)</label>
+                        <input type="text" id="otp-key-input" placeholder="Enter random key (same length as plaintext)">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="otp-encrypt-btn" class="btn primary">🔐 Encrypt</button>
+                    <button id="otp-decrypt-btn" class="btn secondary">🔓 Decrypt</button>
+                    <button id="otp-generate-btn" class="btn secondary">🎲 Generate Random Key</button>
+                </div>
+
+                <div id="otp-result"></div>
+                <div id="otp-visualization"></div>
+            </div>
+
+            <!-- RAIL FENCE CIPHER PAGE -->
+            <div id="railfence-page" class="page">
+                <h1>Rail Fence Cipher</h1>
+                <p class="description">A transposition cipher that writes the message in a zigzag pattern</p>
+
+                <div class="algorithm-explanation">
+                    <h3>📘 How Rail Fence Cipher Works</h3>
+                    <p>The <strong>Rail Fence Cipher</strong> writes the plaintext in a zigzag pattern across multiple "rails" and then reads off the rows to create the ciphertext.</p>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="railfence-input">Plaintext/Ciphertext</label>
+                        <textarea id="railfence-input" rows="3" placeholder="Enter text to encrypt/decrypt..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="railfence-rails-input">Number of Rails</label>
+                        <input type="number" id="railfence-rails-input" value="3" min="2" max="10">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="railfence-encrypt-btn" class="btn primary">🔐 Encrypt</button>
+                    <button id="railfence-decrypt-btn" class="btn secondary">🔓 Decrypt</button>
+                </div>
+
+                <div id="railfence-result"></div>
+            </div>
+
+            <!-- COLUMNAR TRANSPOSITION PAGE -->
+            <div id="columnar-page" class="page">
+                <h1>Columnar Transposition</h1>
+                <p class="description">A transposition cipher that rearranges the plaintext by columns</p>
+
+                <div class="algorithm-explanation">
+                    <h3>📘 How Columnar Transposition Works</h3>
+                    <p>The <strong>Columnar Transposition</strong> writes the plaintext in rows of a defined width and then reads off the columns in the order specified by the keyword.</p>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="columnar-input">Plaintext/Ciphertext</label>
+                        <textarea id="columnar-input" rows="3" placeholder="Enter text to encrypt/decrypt..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="columnar-key-input">Key</label>
+                        <input type="text" id="columnar-key-input" value="KEY" placeholder="Enter keyword">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="columnar-encrypt-btn" class="btn primary">🔐 Encrypt</button>
+                    <button id="columnar-decrypt-btn" class="btn secondary">🔓 Decrypt</button>
+                </div>
+
+                <div id="columnar-result"></div>
+                <div id="col-visualization"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Your JavaScript files -->
+    <script src="modules/ceaser.js"></script>
+    <script src="modules/vigenere.js"></script>
+    <script src="modules/monoalphabetic.js"></script>
+    <script src="modules/playfair.js"></script>
+    <script src="modules/hillcipher.js"></script>
+    <script src="modules/otp.js"></script>
+    <script src="modules/railfence.js"></script>
+    <script src="modules/columnar.js"></script>
+    <script src="modules/product.js"></script>
+    <script src="modules/sdes.js"></script>
+    <script src="modules/sdes-visualization.js"></script>
+    <script src="modules/des.js"></script>
+    <script src="modules/des-visualization.js"></script>
+    <script src="modules/des-unified-flow.js"></script>
+    <script src="modules/aes.js"></script>
+    <script src="modules/aes-visualization.js"></script>
+    <script src="modules/visualizations.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
